@@ -22,7 +22,12 @@ function Register() {
             localStorage.setItem('email', form.email)
             navigate('/')
         } catch (err) {
-            setError(err.response?.data?.message || 'Registration failed')
+            const data = err.response?.data
+            const apiMessage = data?.detail || data?.message || (data &&
+                Object.entries(data)
+                    .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+                    .join(' '))
+            setError(apiMessage || err.message || 'Registration failed')
         } finally {
             setLoading(false)
         }
